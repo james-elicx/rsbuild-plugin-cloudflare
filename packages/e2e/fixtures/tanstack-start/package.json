@@ -24,7 +24,7 @@
     "@types/node": "22.15.17",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "cf": "1.0.0-beta.17",
+    "cf": "1.0.0-rc.6",
     "rsbuild-plugin-cloudflare": "workspace:*",
     "tailwindcss": "^4.3.5",
     "typescript": "6.0.3"
