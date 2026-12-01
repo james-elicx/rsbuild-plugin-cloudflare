@@ -105,14 +105,18 @@ leaves the repository up to date with upstream, not only bumped:
    cause failing, saying so. Then it updates each dependency to its newer
    version outside its range, in a commit of its own ("Update <name> to
    <version>"), adapting the plugin to its breaking changes until the checks
-   and tests pass again. One that fails because of a bug in Rsbuild, Rspack or
-   the dependency, or would make the glue grow substantially, it reverts,
-   keeping the rest of the sync, and the pull request needs a person. It never
-   skips install scripts: when the sandbox can't set up, it says why.
+   and tests pass again. One that would make the glue grow substantially it
+   reverts, keeping the rest of the sync, and the pull request needs a
+   person. One that fails because of a bug in Rsbuild, Rspack or the
+   dependency, it holds back (an update within its range too, with
+   `pnpm update:deps --hold <name>`), and the rest of the sync can still
+   merge: the next sync tries it again. For each such bug, it links the
+   upstream issue, or drafts one for a person to file. It never skips
+   install scripts: when the sandbox can't set up, it says why.
 4. The branch is pushed to a pull request to `main`, which lists the
-   plugin's changes, upstream's commits and the dependency updates, and only
-   the newer versions that the agent couldn't update, with why. The sandbox
-   is kept.
+   plugin's changes, upstream's commits and the dependency updates, the
+   newer versions that the agent couldn't update or held back, with why, and
+   the bugs in dependencies that it found. The sandbox is kept.
 5. With a pull request open, the sync continues its sandbox instead: it
    rebases the branch onto `main`, keeping fixes pushed to it (an agent
    resolves conflicts), bumps again, and aligns with the new changes.
