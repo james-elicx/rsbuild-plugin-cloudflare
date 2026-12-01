@@ -1,5 +1,11 @@
 # rsbuild-plugin-cloudflare
 
+## 0.0.9
+
+### Upstream Changes (`@cloudflare/vite-plugin`)
+
+- Add local development support for /cdn-cgi/image/ URL transformations [Part 3] (cloudflare/workers-sdk#16678)
+
 ## 0.0.8
 
 ### Upstream Changes (`@cloudflare/vite-plugin`)
