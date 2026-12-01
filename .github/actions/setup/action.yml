@@ -39,6 +39,18 @@ runs:
         restore-keys: |
           upstream-turbo-${{ runner.os }}-
 
+    # workers-sdk's install builds `kerberos` from source when its prebuilt
+    # binary doesn't download, which needs the GSSAPI headers: without them, a
+    # failed download fails the job. The runner's package lists are only
+    # refreshed when they're too old to install from.
+    - name: Install the GSSAPI headers
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        dpkg -s libkrb5-dev >/dev/null 2>&1 && exit 0
+        sudo apt-get install -y --no-install-recommends libkrb5-dev ||
+          { sudo apt-get update && sudo apt-get install -y --no-install-recommends libkrb5-dev; }
+
     - name: Prepare the workers-sdk submodule
       if: inputs.setup-upstream == 'true'
       shell: bash
