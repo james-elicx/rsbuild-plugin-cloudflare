@@ -1,6 +1,30 @@
+import { readFileSync, realpathSync } from "node:fs";
 import * as fs from "node:fs/promises";
+import { findPackageJSON } from "node:module";
 import * as path from "node:path";
-import harnessPackage from "../package.json" with { type: "json" };
+
+/**
+ * Finds the version of a package that the workspace installed, i.e. the one
+ * that `pnpm-lock.yaml` pins.
+ *
+ * @param name The package.
+ * @param from The file that it's resolved from.
+ * @returns Its version, and the real path of its package.json.
+ */
+function getInstalled(
+	name: string,
+	from: string
+): { version: string; manifest: string } {
+	const found = findPackageJSON(name, from);
+	if (!found) {
+		throw new Error(`${name} isn't installed.`);
+	}
+	const manifest = realpathSync(found);
+	const { version } = JSON.parse(readFileSync(manifest, "utf8")) as {
+		version: string;
+	};
+	return { version, manifest };
+}
 
 /**
  * Turns a seeded Vite fixture into the equivalent Rsbuild project: the
@@ -8,6 +32,11 @@ import harnessPackage from "../package.json" with { type: "json" };
  * with `viteEnvironment` renamed to `rsbuildEnvironment`, and the `vite`
  * scripts become `rsbuild` ones. The e2e helpers (`seed()`) call this
  * when `CLOUDFLARE_VITE_E2E_SEED_MODULE` points at this module.
+ *
+ * The projects install from npm, so Rsbuild and Rspack are pinned to the
+ * versions that the workspace's lockfile does: otherwise they'd test each new
+ * release as soon as it's published, and a broken one would fail CI on every
+ * branch, with no commit to revert.
  *
  * @param projectPath The seeded project
  */
@@ -20,20 +49,33 @@ export async function afterSeed(projectPath: string): Promise<void> {
 	const pkg = JSON.parse(await fs.readFile(pkgPath, "utf8")) as {
 		dependencies?: Record<string, string>;
 		devDependencies?: Record<string, string>;
+		overrides?: Record<string, unknown>;
+		resolutions?: Record<string, string>;
 		scripts: Record<string, string>;
 	};
-	const { devDependencies: versions } = harnessPackage;
+	const rsbuild = getInstalled("@rsbuild/core", import.meta.url);
+	const rspack = getInstalled("@rspack/core", rsbuild.manifest);
+	let usesRsbuild = false;
 	for (const deps of [pkg.dependencies, pkg.devDependencies]) {
 		if (deps?.["@cloudflare/vite-plugin"]) {
 			delete deps["@cloudflare/vite-plugin"];
 			delete deps.vite;
 			deps["rsbuild-plugin-cloudflare"] = `file:${tarball}`;
-			deps["@rsbuild/core"] = versions["@rsbuild/core"];
+			deps["@rsbuild/core"] = rsbuild.version;
+			usesRsbuild = true;
 		}
 		if (deps?.["@vitejs/plugin-react"]) {
 			delete deps["@vitejs/plugin-react"];
-			deps["@rsbuild/plugin-react"] = versions["@rsbuild/plugin-react"];
+			deps["@rsbuild/plugin-react"] = getInstalled(
+				"@rsbuild/plugin-react",
+				import.meta.url
+			).version;
 		}
+	}
+	if (usesRsbuild) {
+		// npm reads `overrides`, and pnpm and Yarn read `resolutions`.
+		pkg.overrides = { ...pkg.overrides, "@rspack/core": rspack.version };
+		pkg.resolutions = { ...pkg.resolutions, "@rspack/core": rspack.version };
 	}
 	for (const [name, script] of Object.entries(pkg.scripts)) {
 		pkg.scripts[name] = script.replace(
