@@ -15,7 +15,7 @@
  *   report.cjs body --out <dir> --main-pin <sha> --pin <sha> --changes <subjects> --previous <file>
  *     Prints the sync pull request's description, run in the checkout. Its
  *     dependencies section comes from <out>/outdated.json and the agent's
- *     answer.
+ *     answer, and its section on bugs in dependencies from the answer.
  */
 "use strict";
 const fs = require("node:fs");
@@ -28,6 +28,10 @@ const RESULTS = ["ready", "flaky", "needs_human"];
 const SYNC_COMMIT =
 	/^(?:Bump workers-sdk to |Update dependencies$|Sync with workers-sdk )/;
 const NOT_UPDATED = /<!-- not-updated -->\n([\s\S]*?)\n<!-- \/not-updated -->/;
+const HELD = /<!-- held -->\n([\s\S]*?)\n<!-- \/held -->/;
+const ISSUES = /<!-- issues -->\n([\s\S]*?)\n<!-- \/issues -->/;
+// GitHub rejects longer URLs, so longer drafts are only shown.
+const MAX_URL = 8000;
 // The agent's commits that update a dependency outside its range (alcora.md).
 const DEPENDENCY_UPDATE = /^Update (\S+) to v?(\d\S*)$/;
 // The scopes that commit subjects may start with, e.g. `[e2e] `.
@@ -129,7 +133,30 @@ function answer(options) {
 				? reason || "The agent didn't say why it needs a person."
 				: "",
 		dependencies: reverted(raw.dependencies),
+		issues: issues(raw.issues),
 	});
+}
+
+/**
+ * The bugs in dependencies that the agent found, each `{repo, url, title,
+ * body}`: an existing issue's URL, or an issue for a maintainer to file.
+ */
+function issues(value) {
+	if (!Array.isArray(value)) return [];
+	return value
+		.filter((item) => item && typeof item === "object")
+		.map((item) => ({
+			repo: /^[\w.-]+\/[\w.-]+$/.test(str(item.repo, 200))
+				? str(item.repo, 200)
+				: "",
+			url: /^https:\/\/github\.com\/\S+$/.test(str(item.url, 500))
+				? str(item.url, 500)
+				: "",
+			title: str(item.title, 256).replace(/\s+/g, " "),
+			body: str(item.body, 6000),
+		}))
+		.filter((item) => item.url || (item.repo && item.title && item.body))
+		.slice(0, 10);
 }
 
 /** The out-of-range updates that the agent reverted, each `{name, reason}`. */
@@ -200,12 +227,15 @@ function dependencySection(out, report, subjects, previous) {
 			""
 		);
 	const file = path.join(out, "outdated.json");
+	const outdated = fs.existsSync(file)
+		? JSON.parse(fs.readFileSync(file, "utf8"))
+		: null;
 	let notUpdated;
-	if (fs.existsSync(file)) {
+	if (outdated) {
 		const reasons = new Map(
 			(report.dependencies ?? []).map((d) => [d.name, d.reason])
 		);
-		const left = stillOutdated(JSON.parse(fs.readFileSync(file, "utf8")));
+		const left = stillOutdated(outdated);
 		notUpdated =
 			left.length === 0
 				? ""
@@ -220,7 +250,64 @@ function dependencySection(out, report, subjects, previous) {
 	} else notUpdated = (NOT_UPDATED.exec(previous)?.[1] ?? "").trim();
 	if (notUpdated)
 		lines.push("<!-- not-updated -->", notUpdated, "<!-- /not-updated -->", "");
+	// The updates within their ranges that the agent held back. A round for
+	// failed checks that held none back keeps what the last one said.
+	const outOfRange = new Set((outdated ?? []).map(({ name }) => name));
+	const heldBack = (report.dependencies ?? []).filter(
+		({ name }) => !outOfRange.has(name)
+	);
+	const held =
+		heldBack.length > 0
+			? [
+					"Held back at the lockfile's versions, for the next sync to try again:",
+					"",
+					...heldBack.map(
+						({ name, reason }) =>
+							`- \`${name}\`. ${(reason || "The agent didn't say why.").replace(/\n+/g, " ")}`
+					),
+				].join("\n")
+			: outdated
+				? ""
+				: (HELD.exec(previous)?.[1] ?? "").trim();
+	if (held) lines.push("<!-- held -->", held, "<!-- /held -->", "");
 	if (lines.length === 0) lines.push("None changed.", "");
+	return lines.join("\n").trim();
+}
+
+/**
+ * The description's section on bugs in dependencies: links to their issues,
+ * and the issues to file. A round for failed checks that found none keeps
+ * what the last one said.
+ */
+function issueSection(out, report, previous) {
+	const found = report.issues ?? [];
+	if (found.length === 0)
+		return fs.existsSync(path.join(out, "outdated.json"))
+			? ""
+			: (ISSUES.exec(previous)?.[1] ?? "").trim();
+	const lines = [];
+	for (const { repo, url, title, body } of found) {
+		if (url) {
+			lines.push(`- ${url}`, "");
+			continue;
+		}
+		const file = `https://github.com/${repo}/issues/new?${new URLSearchParams({ title, body })}`;
+		lines.push(
+			"<details>",
+			`<summary>To file on ${repo}: ${title.replace(/</g, "&lt;")}</summary>`,
+			"",
+			file.length <= MAX_URL
+				? `[File it](${file}), after checking it.`
+				: "Check it, then file it with this body:",
+			"",
+			"````markdown",
+			body.replace(/^`{4,}/gm, "```"),
+			"````",
+			"",
+			"</details>",
+			""
+		);
+	}
 	return lines.join("\n").trim();
 }
 
@@ -326,6 +413,16 @@ async function body(options) {
 	}
 	out("### Dependencies", "");
 	out("<!-- dependencies -->", dependencies, "<!-- /dependencies -->", "");
+	const bugs = issueSection(options.out, report, previous);
+	if (bugs) {
+		out(
+			"### Bugs in dependencies",
+			"",
+			"Bugs that the agent found in the plugin's dependencies: their issues, or issues for a person to file, since the agent can't.",
+			""
+		);
+		out("<!-- issues -->", bugs, "<!-- /issues -->", "");
+	}
 	out(
 		"<sub>Opened and updated by the Upstream sync Alcora workflow (`.alcora/upstream-sync`). The plugin's changes are an AI agent's, and may be wrong: review them as you would anyone's. Later syncs rebase this branch onto `main` and keep what is pushed to it.</sub>"
 	);

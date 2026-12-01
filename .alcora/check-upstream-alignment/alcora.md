@@ -35,7 +35,8 @@ These hold whatever else you are told:
   checked out, staging files by name, with subjects written as release notes
   in the repository's `[package] description` style: changesets are generated
   from them. Add commits; don't rewrite the round's bump and dependency
-  commits, except to finish a bump that failed. The round pushes the branch
+  commits, except to finish a bump that failed, or to hold an update back
+  (see "Holding an update back"). The round pushes the branch
   and updates the pull request after you. Never push, open, edit, comment on,
   label, merge or close a pull request yourself: the workflow does that, from
   your answer.
@@ -45,8 +46,17 @@ These hold whatever else you are told:
 - **Leave failures that Rsbuild or Rspack cause failing.** Skip an upstream
   test only for Vite-specific behaviour, or for a feature that the plugin's
   README lists as unsupported, with a reason, as `AGENTS.md` says. A test that
-  fails because of a bug in Rsbuild or Rspack stays enabled: answer
-  `needs_human`, and explain the failure in `reason`.
+  fails because of a bug in the Rsbuild or Rspack that `pnpm-lock.yaml` pins
+  stays enabled: answer `needs_human`, explain the failure in `reason`, and
+  report the bug (see "Bugs in dependencies"). A bug that only a dependency
+  update brings in is different: hold that update back (see "Holding an
+  update back"), and the rest of the sync can still merge.
+- **Test what the lockfile pins.** The checks and tests run on the versions
+  in `pnpm-lock.yaml`, and the e2e projects that install from npm pin
+  Rsbuild and Rspack to them (`packages/test-harness/src/e2e-seed.ts`). A
+  failure that comes from a version the lockfile doesn't have, one that a
+  test installed fresh from npm, is a gap in that pinning: pin it there to
+  the lockfile's version, rather than leaving it failing.
 - **Stay a thin wrapper.** A fix that makes the glue grow substantially, or
   adds non-trivial logic that isn't Rsbuild-specific, is for a maintainer to
   decide: don't make it. Answer `needs_human`, saying what upstream would need
@@ -115,14 +125,49 @@ test:apps:dev` and `test:apps:preview` for an app in
       "Update react-server-dom-rspack to 0.1.1": the pull request lists these
       commits under its dependencies.
 
-   Only the rules above make an update a maintainer's: a new version that
-   fails because of a bug in Rsbuild, Rspack or the dependency itself, which
-   the plugin shouldn't work around, or one whose adaptation would make the
-   glue grow substantially. Then revert that update alone: discard its
-   uncommitted changes (`git restore --staged --worktree .`, and delete the
-   files it added), run `pnpm install --frozen-lockfile`, keep the rest of the
-   sync, go on with the next one, and answer `needs_human`, listing it in
-   `dependencies`.
+   Two cases leave an update out. A new version whose adaptation would make
+   the glue grow substantially is a maintainer's: revert it as below, and
+   answer `needs_human`. A new version that fails because of a bug in
+   Rsbuild, Rspack or the dependency itself, which the plugin shouldn't work
+   around, is held back: revert it as below, report the bug, and answer as
+   the rest of the sync deserves, `ready` when the rest passes. Either way,
+   list it in `dependencies`, keep the rest of the sync, and go on with the
+   next one. To revert it, discard its uncommitted changes
+   (`git restore --staged --worktree .`, and delete the files it added), and
+   run `pnpm install --frozen-lockfile`.
+
+## Holding an update back
+
+The next day's sync runs `pnpm update:deps` again and tries each newer
+version again, so holding one back only waits for its fix. Hold back an update
+when the bug is in the new version, not in the plugin: confirm it, e.g. by
+reproducing the failure outside the plugin, or with the version before.
+
+- **Outside its range**, the update is a commit of its own: revert it as
+  step 6 says.
+- **Within its range**, it's part of "Update dependencies". Remake that
+  commit without it: on the commit before it, restore the package.json files
+  and `pnpm-lock.yaml`, run `pnpm update:deps --hold <name>`, and commit the
+  result as "Update dependencies" in its place, then replay the later
+  commits, re-installing (`pnpm install --no-frozen-lockfile`) where their
+  lockfile changes conflict. `--hold` takes a direct dependency: for a broken
+  transitive one, such as `@rspack/core`, hold the one that brings in the new
+  version, such as `@rsbuild/core`. That rewrites the branch, which the round
+  pushes with a lease.
+
+List each update you held back in `dependencies`, with the bug, so the pull
+request shows it.
+
+## Bugs in dependencies
+
+For each bug in Rsbuild, Rspack or another dependency that leaves a test
+failing or holds an update back, search the issues of the repository that
+publishes it (anonymously: `curl -fsSL
+'https://api.github.com/search/issues?q=repo:web-infra-dev/rspack+<terms>'`),
+and list it in `issues`: the existing issue's URL, or, when there is none, an
+issue that a maintainer can file as it is, with a title, the versions, a
+minimal reproduction that you ran outside the plugin, the error, and a last
+line saying that an AI agent generated it. You can't file it yourself.
 
 ## Later rounds
 
@@ -135,9 +180,12 @@ request first (`gh pr view`, `git log origin/main..HEAD`). Its task, after
   Sync as above, for what changed since.
 - **CI failed:** "This round" says that nothing was bumped. Run each failed
   check's command here, to see the whole failure. Fix the failures that the
-  sync caused at their cause. Change nothing for flakes and infrastructure,
-  and say which and why: what in the check's output shows it, and that the
-  same command passes here.
+  sync caused at their cause, holding back an update that brought in a bug
+  (see "Holding an update back"). Change nothing for flakes and
+  infrastructure, and say which and why: what in the check's output shows
+  it, and that the same command passes here. When you fix some failures and
+  the rest are flakes, answer as the fixes deserve: pushing them runs CI
+  again, flakes included.
 
 ## Your answer
 
@@ -153,20 +201,30 @@ nothing after it:
 	"dependencies": [
 		{
 			"name": "a-package",
-			"reason": "Why you reverted its update, in Markdown."
+			"reason": "Why you reverted or held back its update, in Markdown."
+		}
+	],
+	"issues": [
+		{
+			"repo": "web-infra-dev/rspack",
+			"url": "The existing issue's URL, or an empty string.",
+			"title": "For an issue to file: its title.",
+			"body": "For an issue to file: its body, in Markdown."
 		}
 	]
 }
 ```
 
 - `ready`: the bump is finished, the plugin is aligned, and what you ran
-  passes.
+  passes. Updates held back because of a bug in them don't stop a sync from
+  being ready.
 - `needs_human`: something can't be made to pass without a maintainer, as
   "What stays fixed" says, or you couldn't finish. Commit what you did that is
   right anyway: the pull request stays open with it.
-- `dependencies`: each newer version outside its range whose update you
-  reverted, with why; `[]` when you updated them all. The pull request lists
-  them.
+- `dependencies`: each update that you reverted or held back, with why;
+  `[]` when you updated them all. The pull request lists them.
+- `issues`: the bugs in dependencies that you found, as "Bugs in
+  dependencies" says; `[]` when there are none. The pull request lists them.
 - `flaky`: only in a round for CI's failures, when you changed nothing because
   every failure was a flake or the infrastructure's, so running the checks
   again should pass. The workflow re-runs them.

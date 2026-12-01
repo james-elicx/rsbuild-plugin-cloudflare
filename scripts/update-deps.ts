@@ -10,7 +10,11 @@
  * here. The daily sync's agent updates them, each in a commit of its own (see
  * UPSTREAM.md).
  *
- * Usage: node --experimental-strip-types scripts/update-deps.ts [--report <file>] [--outdated <file>]
+ * Usage: node --experimental-strip-types scripts/update-deps.ts [--report <file>] [--outdated <file>] [--hold <name>]...
+ *
+ * `--hold` keeps a dependency at the version that the lockfile has, e.g. when
+ * its new version is broken: the daily sync's agent holds it back, and the
+ * next day's sync tries it again.
  *
  * `--report` writes the list as Markdown, and `--outdated` as JSON: an array
  * of `{name, range, latest, usedBy}`, `usedBy` being the directories of the
@@ -40,6 +44,9 @@ function getOption(name: string): string | undefined {
 
 const reportPath = getOption("--report");
 const outdatedPath = getOption("--outdated");
+const held = process.argv.flatMap((arg, index) =>
+	process.argv[index - 1] === "--hold" ? [arg] : []
+);
 
 /** Matches the ranges of the dependencies that this repository owns. */
 const ownRangeRE = /^[\^~](\d+)\.(\d+)\.\d+/;
@@ -66,7 +73,7 @@ function getBreakingPart(major: string, minor: string): string {
 	return major === "0" ? `0.${minor}` : major;
 }
 
-run("pnpm", ["update", "--recursive"]);
+run("pnpm", ["update", "--recursive", ...held.map((name) => `!${name}`)]);
 // Puts back anything that should follow workers-sdk.
 run("node", ["--experimental-strip-types", "scripts/sync-upstream-deps.ts"]);
 run("pnpm", ["install", "--no-frozen-lockfile"]);
