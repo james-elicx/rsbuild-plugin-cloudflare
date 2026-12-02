@@ -51,6 +51,9 @@ export default {
 				server.addEventListener("message", ({ data }) => server.send(data));
 				return new Response(null, { status: 101, webSocket: client });
 			}
+			case "/websocket-denied": {
+				return new Response("denied", { status: 401 });
+			}
 			case "/stream": {
 				// Stream builds the preview URL from the server's public URL.
 				const video = await workerEnv.STREAM.upload(`${origin}/video`);

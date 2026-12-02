@@ -1,5 +1,8 @@
+import { once } from "node:events";
 import * as fs from "node:fs";
+import * as net from "node:net";
 import * as path from "node:path";
+import { text } from "node:stream/consumers";
 import { readBuildOutput } from "@cloudflare/build-output-utils";
 import { describe, onTestFinished, test, vi } from "vitest";
 import {
@@ -238,6 +241,42 @@ describe("worker", () => {
 		webSocket.send("ping");
 		expect(await message).toBe("ping");
 	});
+
+	test.for(["dev", "preview"] as const)(
+		"sends the Worker's rejection of a WebSocket upgrade in %s",
+		async (command, { expect }) => {
+			const root = copyFixture("worker");
+			let url: string;
+			if (command === "dev") {
+				url = await startDevServer(root);
+				// WebSockets are forwarded once Miniflare first starts.
+				await fetch(url);
+			} else {
+				unsetNodeEnv();
+				await build(root);
+				url = await startPreviewServer(root);
+			}
+
+			const { hostname, port } = new URL(url);
+			const socket = net.connect(Number(port), hostname);
+			onTestFinished(() => {
+				socket.destroy();
+			});
+			await once(socket, "connect");
+			socket.write(
+				"GET /websocket-denied HTTP/1.1\r\n" +
+					`Host: ${hostname}:${port}\r\n` +
+					"Upgrade: websocket\r\n" +
+					"Connection: Upgrade\r\n" +
+					"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n" +
+					"Sec-WebSocket-Version: 13\r\n\r\n"
+			);
+
+			const [head, body] = (await text(socket)).split("\r\n\r\n", 2);
+			expect(head).toMatch(/^HTTP\/1\.1 401 /);
+			expect(body).toBe("denied");
+		}
+	);
 
 	test("fails to build a Worker that imports an unknown `cloudflare:` module", async ({
 		expect,
