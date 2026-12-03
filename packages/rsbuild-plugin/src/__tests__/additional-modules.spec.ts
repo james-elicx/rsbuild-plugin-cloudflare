@@ -106,7 +106,6 @@ describe("additional-modules", () => {
 			expect.stringMatching(/^add-[0-9a-f]{8}\.wasm$/),
 			expect.stringMatching(/^data-[0-9a-f]{8}\.bin$/),
 			"index.js",
-			"index.js.map",
 			expect.stringMatching(/^message-[0-9a-f]{8}\.txt$/),
 		]);
 		expect(Object.values(modules).map(({ type }) => type)).toEqual(

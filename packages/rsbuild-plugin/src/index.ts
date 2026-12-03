@@ -363,6 +363,7 @@ export function cloudflare(options: PluginConfig = {}): RsbuildPlugin {
 											mode,
 											userConfig,
 											name,
+											action === "build",
 											nodeJsCompatWarnings.get(name)
 										),
 										userConfig.environments?.[name] ?? {}

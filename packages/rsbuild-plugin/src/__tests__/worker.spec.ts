@@ -25,6 +25,20 @@ function setEntrypoint(root: string, entrypoint: string) {
 	);
 }
 
+/** Adds `observability` to the Worker in the fixture's `cloudflare.config.ts`. */
+function enableObservability(root: string, observability: string) {
+	const configPath = path.join(root, "cloudflare.config.ts");
+	fs.writeFileSync(
+		configPath,
+		fs
+			.readFileSync(configPath, "utf8")
+			.replace(
+				"\t\tentrypoint,\n",
+				`\t\tentrypoint,\n\t\tobservability: { ${observability} },\n`
+			)
+	);
+}
+
 describe("worker", () => {
 	test("runs the Worker in workerd during dev", async ({ expect }) => {
 		const url = await startDevServer(copyFixture("worker"));
@@ -343,24 +357,54 @@ describe("worker", () => {
 			compatibilityFlags: ["nodejs_compat"],
 			manifest: {
 				mainModule: "index.js",
-				modules: {
-					"index.js": { type: "esm" },
-					"index.js.map": { type: "sourcemap" },
-				},
+				modules: { "index.js": { type: "esm" } },
 			},
 		});
 		expect(
 			Object.keys(workers.default?.config.manifest?.modules ?? {})
-		).toHaveLength(2);
+		).toHaveLength(1);
 		expect(
 			fs.readFileSync(path.join(workerDir, "bundle", "index.js"), "utf8")
 		).toContain("from rsbuild + workerd");
+	});
+
+	test.for([
+		{ observability: "enabled: true" },
+		{ observability: "logs: { enabled: true }" },
+	])(
+		"emits source maps by default when the Worker has `observability: { $observability }`",
+		async ({ observability }, { expect }) => {
+			const root = copyFixture("worker");
+			enableObservability(root, observability);
+
+			await build(root);
+
+			const { workers } = await readBuildOutput(root);
+			expect(workers.default?.config.manifest?.modules).toEqual({
+				"index.js": { type: "esm" },
+				"index.js.map": { type: "sourcemap" },
+			});
+		}
+	);
+
+	test("emits source maps with the top-level `output.sourceMap: true`", async ({
+		expect,
+	}) => {
+		const root = copyFixture("worker");
+
+		await build(root, { output: { sourceMap: true } });
+
+		const { workers } = await readBuildOutput(root);
+		expect(
+			Object.keys(workers.default?.config.manifest?.modules ?? {})
+		).toEqual(["index.js", "index.js.map"]);
 	});
 
 	test.for([false, { js: false }] as const)(
 		"doesn't emit source maps with the top-level `output.sourceMap: %o`",
 		async (sourceMap, { expect }) => {
 			const root = copyFixture("worker");
+			enableObservability(root, "enabled: true");
 
 			await build(root, { output: { sourceMap } });
 
