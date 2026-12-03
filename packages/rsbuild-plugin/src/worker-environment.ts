@@ -3,6 +3,7 @@ import * as fs from "node:fs";
 import * as fsp from "node:fs/promises";
 import * as path from "node:path";
 import { getWorkerBundleDir } from "@cloudflare/build-output-utils";
+import { isObservabilityEnabled } from "@cloudflare/workers-utils/config";
 import { rspack } from "@rsbuild/core";
 import {
 	hasNodeJsAls,
@@ -64,6 +65,7 @@ export const WORKER_ENTRY_NAME = "index";
  * @param mode The mode, which `process.env.NODE_ENV` falls back to.
  * @param userConfig The user's Rsbuild config.
  * @param environmentName The Worker environment's name.
+ * @param isBuild Whether the Worker is bundled for a build, rather than dev.
  * @param nodeJsCompatWarnings Collects the Worker's Node.js imports when it
  * doesn't have Node.js compat.
  * @returns An Rsbuild environment config.
@@ -74,6 +76,7 @@ export function getWorkerEnvironmentConfig(
 	mode: string,
 	userConfig: RsbuildConfig,
 	environmentName: string,
+	isBuild: boolean,
 	nodeJsCompatWarnings?: NodeJsCompatWarnings
 ): EnvironmentConfig {
 	const { config, directoryName, nodeJsCompat } = worker;
@@ -108,12 +111,20 @@ export function getWorkerEnvironmentConfig(
 			// client's own copies.
 			filename: { js: "[name].js" },
 			// As in the Vite plugin, source maps are written to the bundle rather
-			// than the public assets, so emit them for readable stack traces unless
-			// the user's top-level setting (or the environment's) disables them.
+			// than the public assets. A build emits them by default when the Worker
+			// enables Workers Observability, which shows its stack traces. Dev
+			// always does, as Vite's module runner source-maps the Worker in dev.
+			// The user's top-level setting (or the environment's) overrides these.
 			sourceMap:
 				typeof sourceMap === "boolean"
 					? sourceMap
-					: { js: sourceMap?.js ?? "source-map" },
+					: {
+							js:
+								sourceMap?.js ??
+								(!isBuild || isObservabilityEnabled(config.observability)
+									? "source-map"
+									: false),
+						},
 			// Like the Vite plugin and Wrangler, don't minify the Worker, which also
 			// keeps license comments in the deployed modules. Minify CSS as the
 			// client does, with the top-level setting, so that both emit the same
