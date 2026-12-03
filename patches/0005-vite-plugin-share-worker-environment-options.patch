@@ -1,5 +1,5 @@
 diff --git a/packages/vite-plugin-cloudflare/src/cloudflare-environment.ts b/packages/vite-plugin-cloudflare/src/cloudflare-environment.ts
-index ce2093dae..86d7c3ed4 100644
+index 9af2eff..9a41d78 100644
 --- a/packages/vite-plugin-cloudflare/src/cloudflare-environment.ts
 +++ b/packages/vite-plugin-cloudflare/src/cloudflare-environment.ts
 @@ -15,6 +15,12 @@ import {
@@ -15,7 +15,7 @@ index ce2093dae..86d7c3ed4 100644
  import type { ExportTypes } from "./export-types";
  import type {
  	ResolvedWorkerConfig,
-@@ -187,17 +193,6 @@ export class CloudflareDevEnvironment extends vite.DevEnvironment {
+@@ -189,17 +195,6 @@ export class CloudflareDevEnvironment extends vite.DevEnvironment {
  	}
  }
  
@@ -33,7 +33,7 @@ index ce2093dae..86d7c3ed4 100644
  // workerd runs every es2026 feature natively, including `using` and `await using`.
  // Oxc (Vite 8) accepts an es2026 target, so it leaves them as written instead of
  // lowering them to `_usingCtx` helpers. esbuild (Vite 6 and 7) has no es2026
-@@ -214,20 +209,6 @@ const defaultCssTarget = "es2024";
+@@ -216,20 +211,6 @@ const defaultCssTarget = "es2024";
  // it as written. Kept in step with Wrangler's COMMON_ESBUILD_OPTIONS.
  const esbuildSupported = { using: true };
  
@@ -53,8 +53,8 @@ index ce2093dae..86d7c3ed4 100644
 -
  /**
   * Worker source maps are written to the Worker's build output rather than its
-  * public assets, so emit them by default for readable stack traces. Users can
-@@ -393,35 +374,6 @@ export function createCloudflareEnvironmentOptions({
+  * public assets. Stack traces are shown in Workers Observability, so emit them
+@@ -397,35 +378,6 @@ export function createCloudflareEnvironmentOptions({
  	};
  }
  
@@ -91,10 +91,10 @@ index ce2093dae..86d7c3ed4 100644
   * On Vite 6 and 7, Vite's `vite:esbuild-transpile` build plugin lowers each
   * chunk to `build.target` with the top-level `esbuild` options. Those options
 diff --git a/packages/vite-plugin-cloudflare/src/plugins/config.ts b/packages/vite-plugin-cloudflare/src/plugins/config.ts
-index 9518bd085..881a593f2 100644
+index 48bac01..b5f9517 100644
 --- a/packages/vite-plugin-cloudflare/src/plugins/config.ts
 +++ b/packages/vite-plugin-cloudflare/src/plugins/config.ts
-@@ -7,7 +7,6 @@ import {
+@@ -9,7 +9,6 @@ import {
  import { normalizePath } from "vite";
  import {
  	applyWorkerEsbuildSupported,
@@ -102,7 +102,7 @@ index 9518bd085..881a593f2 100644
  	createCloudflareEnvironmentOptions,
  } from "../cloudflare-environment";
  import { assertIsNotPreview } from "../context";
-@@ -17,6 +16,7 @@ import {
+@@ -19,6 +18,7 @@ import {
  } from "../plugin-config";
  import { createPlugin, getOutputDirectory } from "../utils";
  import { validateWorkerEnvironmentOptions } from "../vite-config";
@@ -112,7 +112,7 @@ index 9518bd085..881a593f2 100644
  import type { EnvironmentOptions, UserConfig } from "vite";
 diff --git a/packages/vite-plugin-cloudflare/src/worker-environment-options.ts b/packages/vite-plugin-cloudflare/src/worker-environment-options.ts
 new file mode 100644
-index 000000000..ef85dd7cb
+index 0000000..ef85dd7
 --- /dev/null
 +++ b/packages/vite-plugin-cloudflare/src/worker-environment-options.ts
 @@ -0,0 +1,56 @@
