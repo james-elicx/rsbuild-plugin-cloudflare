@@ -79,8 +79,8 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       tailwind-merge:
-        specifier: ^3.7.2
-        version: 3.7.2
+        specifier: ^3.7.3
+        version: 3.7.3
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -92,8 +92,8 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(@rsbuild/core@2.3.6)(@rspack/core@2.3.4(@swc/helpers@0.5.24))
       '@rsbuild/plugin-tailwindcss':
-        specifier: ^2.0.3
-        version: 2.0.3(@rsbuild/core@2.3.6)(@rspack/core@2.3.4(@swc/helpers@0.5.24))
+        specifier: ^2.0.4
+        version: 2.0.4(@rsbuild/core@2.3.6)(@rspack/core@2.3.4(@swc/helpers@0.5.24))
       '@types/node':
         specifier: 22.15.17
         version: 22.15.17
@@ -137,8 +137,8 @@ importers:
         specifier: ^0.1.1
         version: 0.1.1(@rspack/core@2.3.4(@swc/helpers@0.5.24))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwind-merge:
-        specifier: ^3.7.2
-        version: 3.7.2
+        specifier: ^3.7.3
+        version: 3.7.3
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -150,8 +150,8 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(@rsbuild/core@2.3.6)(@rspack/core@2.3.4(@swc/helpers@0.5.24))
       '@rsbuild/plugin-tailwindcss':
-        specifier: ^2.0.3
-        version: 2.0.3(@rsbuild/core@2.3.6)(@rspack/core@2.3.4(@swc/helpers@0.5.24))
+        specifier: ^2.0.4
+        version: 2.0.4(@rsbuild/core@2.3.6)(@rspack/core@2.3.4(@swc/helpers@0.5.24))
       '@types/node':
         specifier: 22.15.17
         version: 22.15.17
@@ -1163,8 +1163,8 @@ packages:
       '@rsbuild/core':
         optional: true
 
-  '@rsbuild/plugin-tailwindcss@2.0.3':
-    resolution: {integrity: sha512-sl7mN0fyoP0W+zEyFR2xEMVAS2cZPlOAqsXwI8Ei9tUSvV7V4G8Xw2WBVCOQ/B4KEFfJ6H1+TEuPlAzHLEfc4g==}
+  '@rsbuild/plugin-tailwindcss@2.0.4':
+    resolution: {integrity: sha512-ozyoqhF0kPFme4V9f+ME1Eo2EIfCSsNatPJSnOzaDfWG64jdCYo+QHXFFdtiqP5/xUxssaUboYk5sCESwul6Tw==}
     peerDependencies:
       '@rsbuild/core': ^2.0.0
     peerDependenciesMeta:
@@ -2002,8 +2002,8 @@ packages:
       oxc-resolver:
         optional: true
 
-  electron-to-chromium@1.5.496:
-    resolution: {integrity: sha512-4sf4mO47X5zvV2sdcuxiI2JCk7isjijaim3YGhl3bleY+fOf7dvua8Ucg889v3htWk8bP3T2+eYVxx9bUGTvPQ==}
+  electron-to-chromium@1.5.497:
+    resolution: {integrity: sha512-6AOdatCqk0KqRbYrO2+ZfyE6I4ukT07lGc0uXBPapvIg4vZ00hg+8kdO19nL7PVfS2pQBTb9yzdt1efkz02vvw==}
 
   empathic@2.1.0:
     resolution: {integrity: sha512-AnfC1ATldl49/cvZdLPDjBfrRNwbDO05aibiOtzQu3qtlbJtomNLhF30HEtn/7iBz50dlMECqATo3fG0LrdEgw==}
@@ -2431,8 +2431,8 @@ packages:
     resolution: {integrity: sha512-kKHJhxwpR/Okycz4HhQKKlhWe4ASEfPgkSWNmKFHd7+ezuQlxkA5cM3+XkBPvm1gmHen3w53qsYAv+8GwRrBlg==}
     engines: {node: '>=18'}
 
-  node-releases@2.0.66:
-    resolution: {integrity: sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg==}
+  node-releases@2.0.67:
+    resolution: {integrity: sha512-qgSZT38oj+YV4qyFmdPQEGRFQRP1l8a0wccOECrcrdGl9KldZlCXrEz7uOviThiOWR1KyqiQYeLrf7M9xRi1bg==}
     engines: {node: '>=18'}
 
   obug@2.2.1:
@@ -2691,14 +2691,14 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  seroval-plugins@1.8.0:
-    resolution: {integrity: sha512-96vBb12rDvPPwdKUgWw1op3fGq8AVBFOr0IllbnM72yR5J9WWXF18cQ4g1XfDO7HCyh2dt70P3XdtyRayP8FWg==}
+  seroval-plugins@1.8.1:
+    resolution: {integrity: sha512-4sKSORDRE0pGQdOzaJidLHCHfAR1vQy4LgUe88Q3osb5pF/vbrrTnkSh6cJtjsoAFB6du+OeGzuiFiAz0hgGjg==}
     engines: {node: '>=20'}
     peerDependencies:
       seroval: ^1.8.0
 
-  seroval@1.8.3:
-    resolution: {integrity: sha512-9rx30nsFFRbzDx6Vdky87kv0S2/IGXhWwd8qH6V2O2/cdbtBNChE0qemRW+lFAN4uOPOgMbAw5cSsW/L6o9wIw==}
+  seroval@1.8.4:
+    resolution: {integrity: sha512-M41hGpIUfXOZF4b2smeQHRHPPdavTEwz8mJ3Y0e0VUm7zn93+zP2z7PVwY8rVcgF/vO3iKK4iSDeJIyaucNsKA==}
     engines: {node: '>=20'}
 
   shebang-command@2.0.0:
@@ -2747,8 +2747,8 @@ packages:
     resolution: {integrity: sha512-vavAMRXOgBVNF6nyEEmL3DBK19iRpDcoIwW+swQ+CbGiu7lju6t+JklA1MHweoWtadgt4ISVUsXLyDq34ddcwA==}
     engines: {node: '>=4'}
 
-  tailwind-merge@3.7.2:
-    resolution: {integrity: sha512-iChEpEKqfjoBSXyv5GskXgJ6KaXqRyeOTpnP2U+Kjj2JPEAp2w5VKaHtV2VziHdOvFJXnEpV0rTh/uMsZxBAgg==}
+  tailwind-merge@3.7.3:
+    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -3942,7 +3942,7 @@ snapshots:
     transitivePeerDependencies:
       - '@rspack/core'
 
-  '@rsbuild/plugin-tailwindcss@2.0.3(@rsbuild/core@2.3.6)(@rspack/core@2.3.4(@swc/helpers@0.5.24))':
+  '@rsbuild/plugin-tailwindcss@2.0.4(@rsbuild/core@2.3.6)(@rspack/core@2.3.4(@swc/helpers@0.5.24))':
     dependencies:
       '@tailwindcss/webpack': 4.3.5(@rspack/core@2.3.4(@swc/helpers@0.5.24))
     optionalDependencies:
@@ -4214,8 +4214,8 @@ snapshots:
     dependencies:
       '@tanstack/history': 1.162.5
       cookie-es: 3.1.1
-      seroval: 1.8.3
-      seroval-plugins: 1.8.0(seroval@1.8.3)
+      seroval: 1.8.4
+      seroval-plugins: 1.8.1(seroval@1.8.4)
 
   '@tanstack/router-devtools-core@1.168.4(@tanstack/router-core@1.171.39)(csstype@3.2.4)':
     dependencies:
@@ -4279,7 +4279,7 @@ snapshots:
       '@tanstack/router-core': 1.171.39
       '@tanstack/start-fn-stubs': 1.162.0
       '@tanstack/start-storage-context': 1.167.41
-      seroval: 1.8.3
+      seroval: 1.8.4
 
   '@tanstack/start-fn-stubs@1.162.0': {}
 
@@ -4298,7 +4298,7 @@ snapshots:
       lightningcss: 1.33.0
       pathe: 2.0.3
       picomatch: 4.0.7
-      seroval: 1.8.3
+      seroval: 1.8.4
       source-map: 0.7.6
       srvx: 1.0.8
       tinyglobby: 0.2.17
@@ -4330,7 +4330,7 @@ snapshots:
       '@tanstack/start-storage-context': 1.167.41
       cookie-es: 3.1.1
       fetchdts: 0.2.2
-      seroval: 1.8.3
+      seroval: 1.8.4
 
   '@tanstack/start-storage-context@1.167.41':
     dependencies:
@@ -4606,8 +4606,8 @@ snapshots:
     dependencies:
       baseline-browser-mapping: 2.11.41
       caniuse-lite: 1.0.30001829
-      electron-to-chromium: 1.5.496
-      node-releases: 2.0.66
+      electron-to-chromium: 1.5.497
+      node-releases: 2.0.67
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
 
   bytestreamjs@2.0.1: {}
@@ -4680,7 +4680,7 @@ snapshots:
 
   dts-resolver@3.0.0: {}
 
-  electron-to-chromium@1.5.496: {}
+  electron-to-chromium@1.5.497: {}
 
   empathic@2.1.0: {}
 
@@ -5066,7 +5066,7 @@ snapshots:
   natural-orderby@5.0.0:
     optional: true
 
-  node-releases@2.0.66: {}
+  node-releases@2.0.67: {}
 
   obug@2.2.1: {}
 
@@ -5329,11 +5329,11 @@ snapshots:
 
   semver@7.8.6: {}
 
-  seroval-plugins@1.8.0(seroval@1.8.3):
+  seroval-plugins@1.8.1(seroval@1.8.4):
     dependencies:
-      seroval: 1.8.3
+      seroval: 1.8.4
 
-  seroval@1.8.3: {}
+  seroval@1.8.4: {}
 
   shebang-command@2.0.0:
     dependencies:
@@ -5366,7 +5366,7 @@ snapshots:
 
   strip-bom@3.0.0: {}
 
-  tailwind-merge@3.7.2: {}
+  tailwind-merge@3.7.3: {}
 
   tailwindcss@4.3.5: {}
 
