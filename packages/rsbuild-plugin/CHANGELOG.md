@@ -1,5 +1,17 @@
 # rsbuild-plugin-cloudflare
 
+## 0.0.10
+
+### Patch Changes
+
+- Include Worker source maps in builds by default only when the Worker enables observability, as the Vite plugin now does
+
+### Upstream Changes (`@cloudflare/vite-plugin`)
+
+- Match production when \_headers paths repeat (cloudflare/workers-sdk#17242)
+- Forward non-101 WebSocket upgrade responses (cloudflare/workers-sdk#17213)
+- Include Worker source maps by default only when observability is enabled (cloudflare/workers-sdk#17319)
+
 ## 0.0.9
 
 ### Upstream Changes (`@cloudflare/vite-plugin`)
