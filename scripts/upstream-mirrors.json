@@ -36,7 +36,7 @@
 		"fallbackBuild": "16489d5e5288d3a66fafca7ddf6025a579633cac0835f7887b7776a9ed49107a"
 	},
 	"packages/vite-plugin-cloudflare/src/miniflare-options.ts": {
-		"getDevMiniflareOptions": "9737ac9106c497b12c0029150a52cf467dc435f0fbe07eacc1b66db2fa05cec2",
-		"getPreviewMiniflareOptions": "c22553dc99d44b4eea9093fa1d1fdd072b7fc7c2d7a5bdf12ea29d7c9e0bfea6"
+		"getDevMiniflareOptions": "fed07acdbdc7ef5b7b6d529e27f204702439eb4d00e26708952c6b4f80e70e80",
+		"getPreviewMiniflareOptions": "4fd9d808ad2b233e3a65a45994dfb17f58dd6a7e5cfbd1232d97f16d56987c80"
 	}
 }
