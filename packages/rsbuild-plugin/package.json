@@ -42,24 +42,24 @@
 		"test:watch": "vitest"
 	},
 	"dependencies": {
-		"@cloudflare/build-output-utils": "1.0.0-rc.7",
-		"@cloudflare/config": "1.0.0-rc.6",
-		"@cloudflare/runtime-types": "0.1.37",
+		"@cloudflare/build-output-utils": "1.0.0-rc.8",
+		"@cloudflare/config": "1.0.0-rc.7",
+		"@cloudflare/runtime-types": "0.1.38",
 		"@cloudflare/unenv-preset": "2.16.2",
-		"miniflare": "5.20261129.0-beta",
+		"miniflare": "5.20261201.0-beta",
 		"unenv": "2.0.0-rc.24",
-		"ws": "8.21.0"
+		"ws": "8.23.1"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-tsconfig": "link:../../workers-sdk/packages/workers-tsconfig",
-		"@cloudflare/workers-types": "5.20261201.1",
+		"@cloudflare/workers-types": "5.20261202.1",
 		"@cloudflare/workers-utils": "link:../../workers-sdk/packages/workers-utils",
 		"@rsbuild/core": "^2.3.6",
 		"@types/node": "22.15.17",
 		"cf": "1.0.0-rc.6",
 		"get-port": "^7.2.0",
 		"picocolors": "^1.1.1",
-		"tsdown": "0.22.14",
+		"tsdown": "0.23.8",
 		"typescript": "6.0.3",
 		"vitest": "5.0.4"
 	},
