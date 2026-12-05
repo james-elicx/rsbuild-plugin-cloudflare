@@ -1,5 +1,13 @@
 # rsbuild-plugin-cloudflare
 
+## 0.0.11
+
+### Upstream Changes (`@cloudflare/vite-plugin`)
+
+- Prefer `CLOUDFLARE_COMPLIANCE_REGION` to the configured `complianceRegion` (cloudflare/workers-sdk#17291)
+- Restore Date and bigint values on forwarded tail events (cloudflare/workers-sdk#15181)
+- Throw a formatted `ConfigValidationError` from `loadAndParseConfig` and `loadAndParseConfigSettings` (cloudflare/workers-sdk#17343)
+
 ## 0.0.10
 
 ### Patch Changes
