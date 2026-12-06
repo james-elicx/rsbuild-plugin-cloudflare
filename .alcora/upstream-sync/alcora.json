@@ -3,7 +3,7 @@
 	"type": "workflow",
 	"name": "rsbuild-plugin-cloudflare/upstream-sync",
 	"title": "Upstream sync",
-	"version": "1.0.0",
+	"version": "2.0.0",
 	"description": "Keeps rsbuild-plugin-cloudflare in line with workers-sdk. Every day, a sandbox bumps the workers-sdk submodule to upstream's main and updates the dependencies that don't follow it, then an agent finishes the bump and aligns the plugin with the Vite plugin until the checks and tests pass, and pushes it in one pull request, which later days rebase and sync again in the same sandbox. When CI fails on it, the agent fixes it, or re-runs flaky jobs. A ready pull request is labelled for the repository's GitHub Actions to merge once CI passes; one that needs a person says why.",
 	"readme": "README.md",
 	"license": "MIT",
@@ -47,7 +47,6 @@
 					"model": "claude-haiku-5-5",
 					"effort": "low",
 					"start": "empty",
-					"memory": false,
 					"github": {
 						"read": true
 					},
@@ -72,12 +71,12 @@
 			},
 			{
 				"id": "hold",
-				"kind": "github.label",
+				"kind": "pulls.label",
 				"name": "Hold off merging",
 				"at": [3, 0],
 				"config": {
-					"target": "number",
-					"number": "{{steps.find.outputs.pr}}",
+					"target": "ref",
+					"pull": "{{steps.find.outputs.pr}}",
 					"labels": [],
 					"remove": ["sync: merge on green"]
 				}
@@ -96,7 +95,6 @@
 					"effort": "high",
 					"start": "continue",
 					"pull": "{{steps.find.outputs.pr}}",
-					"memory": false,
 					"guidance": "",
 					"inputs": {
 						"bump": "on"
@@ -123,7 +121,6 @@
 					"effort": "high",
 					"start": "snapshot",
 					"ref": "{{trigger.commit.sha}}",
-					"memory": false,
 					"guidance": "",
 					"inputs": {
 						"bump": "on"
@@ -156,24 +153,24 @@
 			},
 			{
 				"id": "ready",
-				"kind": "github.label",
+				"kind": "pulls.label",
 				"name": "Merge on green",
 				"at": [6, 0.5],
 				"config": {
-					"target": "number",
-					"number": "{{steps.find.outputs.pr}}{{steps.sync.outputs.pull_request | number}}",
+					"target": "ref",
+					"pull": "{{steps.find.outputs.pr}}{{steps.sync.outputs.pull_request | number}}",
 					"labels": ["sync: merge on green"],
 					"remove": []
 				}
 			},
 			{
 				"id": "say_why",
-				"kind": "github.comment",
+				"kind": "pulls.comment",
 				"name": "Say what it needs",
 				"at": [6, 1.5],
 				"config": {
-					"target": "number",
-					"number": "{{steps.find.outputs.pr}}{{steps.sync.outputs.pull_request | number}}",
+					"target": "ref",
+					"pull": "{{steps.find.outputs.pr}}{{steps.sync.outputs.pull_request | number}}",
 					"body": "### The sync needs a person\n\n{{steps.sync.outputs.reason}}{{steps.resync.outputs.reason}}\n\nThe pull request stays open without the `sync: merge on green` label, so it isn't merged. Push fixes to its branch: later syncs rebase them onto `main` and keep them, and label it again once their checks pass in the sandbox.\n\n<sub>Written by an AI agent; it may be wrong. \u00b7 [Run #{{run.number}}]({{run.url}})</sub>",
 					"mode": "news",
 					"news": "{{steps.sync.outputs.upstream}}{{steps.resync.outputs.upstream}}"
@@ -189,7 +186,7 @@
 					"ignore": [],
 					"only": [],
 					"workflows": ["CI"],
-					"oneAtATime": true,
+					"concurrency": "queue",
 					"openedBy": []
 				}
 			},
@@ -227,7 +224,7 @@
 			},
 			{
 				"id": "unlabel",
-				"kind": "github.label",
+				"kind": "pulls.label",
 				"name": "Hold off merging",
 				"at": [3, 3.5],
 				"config": {
@@ -266,7 +263,6 @@
 					"effort": "high",
 					"start": "continue",
 					"pull": "{{trigger.pull_request.number}}",
-					"memory": false,
 					"guidance": "",
 					"inputs": {
 						"bump": "off"
@@ -281,7 +277,7 @@
 			},
 			{
 				"id": "fix_ready",
-				"kind": "github.label",
+				"kind": "pulls.label",
 				"name": "Merge on green",
 				"at": [6, 3],
 				"config": {
@@ -292,14 +288,14 @@
 			},
 			{
 				"id": "rerun",
-				"kind": "github.rerun",
+				"kind": "pulls.rerun_checks",
 				"name": "Re-run them",
 				"at": [6, 4],
 				"config": {}
 			},
 			{
 				"id": "fix_why",
-				"kind": "github.comment",
+				"kind": "pulls.comment",
 				"name": "Say what it needs",
 				"at": [7, 4.5],
 				"config": {
@@ -311,7 +307,7 @@
 			},
 			{
 				"id": "too_many",
-				"kind": "github.comment",
+				"kind": "pulls.comment",
 				"name": "Say it took too many rounds",
 				"at": [5, 5],
 				"config": {
