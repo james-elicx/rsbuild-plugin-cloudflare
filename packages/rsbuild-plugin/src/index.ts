@@ -849,7 +849,9 @@ export function cloudflare(options: PluginConfig = {}): RsbuildPlugin {
 			/** Reads HTML pages from Rsbuild for the asset Worker. */
 			const htmlHandlers: DevHtmlHandlers = {
 				async htmlExists(pathname) {
-					return !!(findHtmlEntry(pathname) || findPublicFile(pathname));
+					return !!(
+						findHtmlEntry(pathname) || (await findPublicFile(pathname))
+					);
 				},
 				async fetchHtml(pathname) {
 					const entry = findHtmlEntry(pathname);
@@ -858,7 +860,7 @@ export function cloudflare(options: PluginConfig = {}): RsbuildPlugin {
 					if (entry && environment) {
 						return environment.getTransformedHtml(entry.entryName);
 					}
-					const publicFile = findPublicFile(pathname);
+					const publicFile = await findPublicFile(pathname);
 					if (!publicFile) {
 						throw new Error(`No HTML found for "${pathname}".`);
 					}
@@ -881,12 +883,23 @@ export function cloudflare(options: PluginConfig = {}): RsbuildPlugin {
 				}
 			}
 
-			function findPublicFile(pathname: string): string | undefined {
-				return getPublicDirs(api.getNormalizedConfig().server.publicDir, root)
-					.map((dir) => path.join(dir, pathname))
-					.find((file) =>
-						fs.statSync(file, { throwIfNoEntry: false })?.isFile()
-					);
+			/**
+			 * Finds a file in the public directories whose path matches the
+			 * pathname's case exactly, as deployed assets do.
+			 */
+			async function findPublicFile(
+				pathname: string
+			): Promise<string | undefined> {
+				const { isFileWithExactPath } =
+					await import("../../../workers-sdk/packages/vite-plugin-cloudflare/src/miniflare-options");
+				for (const dir of getPublicDirs(
+					api.getNormalizedConfig().server.publicDir,
+					root
+				)) {
+					if (await isFileWithExactPath(dir, pathname)) {
+						return path.join(dir, pathname);
+					}
+				}
 			}
 		},
 	};
