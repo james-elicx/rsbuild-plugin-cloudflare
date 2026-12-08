@@ -1,5 +1,18 @@
+diff --git a/packages/vite-plugin-cloudflare/src/miniflare-options.ts b/packages/vite-plugin-cloudflare/src/miniflare-options.ts
+index 579d0dd..9f8c3ad 100644
+--- a/packages/vite-plugin-cloudflare/src/miniflare-options.ts
++++ b/packages/vite-plugin-cloudflare/src/miniflare-options.ts
+@@ -83,7 +83,7 @@ const INTERNAL_WORKERS_COMPATIBILITY_DATE = "2024-10-04";
+ // Used to mark HTML assets as being in the public directory so that they can be resolved from their root relative paths
+ const PUBLIC_DIR_PREFIX = "/__vite_public_dir__";
+ 
+-async function isFileWithExactPath(directory: string, pathname: string) {
++export async function isFileWithExactPath(directory: string, pathname: string) {
+ 	const resolvedPath = path.join(directory, pathname);
+ 	try {
+ 		if (!(await fsp.stat(resolvedPath)).isFile()) {
 diff --git a/packages/vite-plugin-cloudflare/src/plugins/additional-modules.ts b/packages/vite-plugin-cloudflare/src/plugins/additional-modules.ts
-index a0832b353..30d319904 100644
+index 981cb76..6076176 100644
 --- a/packages/vite-plugin-cloudflare/src/plugins/additional-modules.ts
 +++ b/packages/vite-plugin-cloudflare/src/plugins/additional-modules.ts
 @@ -134,13 +134,13 @@ export const additionalModulesPlugin = createPlugin(
@@ -42,7 +55,7 @@ index a0832b353..30d319904 100644
  	return `__CLOUDFLARE_MODULE__${type}__${id}__CLOUDFLARE_MODULE__`;
  }
 diff --git a/packages/vite-plugin-cloudflare/src/plugins/wasm.ts b/packages/vite-plugin-cloudflare/src/plugins/wasm.ts
-index df2d8485a..343d8dfd2 100644
+index df2d848..343d8df 100644
 --- a/packages/vite-plugin-cloudflare/src/plugins/wasm.ts
 +++ b/packages/vite-plugin-cloudflare/src/plugins/wasm.ts
 @@ -1,6 +1,6 @@

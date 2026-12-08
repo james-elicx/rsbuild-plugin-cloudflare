@@ -204,6 +204,10 @@ Other differences:
   extension, apart from Rsbuild's HMR path and paths starting with `/__` or
   `/rsbuild-`) and sends them to the Workers. These requests reach the Workers
   before Rsbuild's `server.proxy`.
+- In dev, the asset Worker's HTML pages are Rsbuild's HTML entries and the
+  `.html` files in the public directories, matched with the request path's
+  case, as deployed assets are. The Vite plugin also serves other `.html` files
+  under the project root, as Vite's dev server does.
 - In dev, Rsbuild also serves the Worker environments' output (e.g.
   `/index.js` and `/index.js.map`), as it serves the assets of every
   `web-worker` environment.
