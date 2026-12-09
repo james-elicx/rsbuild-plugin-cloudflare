@@ -28,7 +28,7 @@
 		"update:deps": "node --experimental-strip-types scripts/update-deps.ts"
 	},
 	"devDependencies": {
-		"@changesets/cli": "2.29.7",
+		"@changesets/cli": "3.1.0",
 		"@cloudflare/oxlint-config": "0.2.0",
 		"@types/node": "22.15.17",
 		"eslint-plugin-turbo": "2.8.20",
