@@ -88,6 +88,27 @@ describe("worker", () => {
 		);
 	});
 
+	test("runs the Worker when its default export is declared in `exports`", async ({
+		expect,
+	}) => {
+		const root = copyFixture("worker");
+		const configPath = path.join(root, "cloudflare.config.ts");
+		fs.writeFileSync(
+			configPath,
+			fs
+				.readFileSync(configPath, "utf8")
+				.replace(
+					"\t\tentrypoint,\n",
+					'\t\tentrypoint,\n\t\texports: { default: { type: "worker", cache: { enabled: false } } },\n'
+				)
+		);
+		const url = await startDevServer(root);
+
+		expect(await (await fetch(url)).text()).toBe(
+			"Hello from rsbuild + workerd"
+		);
+	});
+
 	test("applies the Worker's environment config once", async ({ expect }) => {
 		const rspackConfig = vi.fn();
 		await startDevServer(copyFixture("worker"), {
