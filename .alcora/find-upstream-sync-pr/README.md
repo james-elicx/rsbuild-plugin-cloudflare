@@ -15,5 +15,3 @@ those from a branch `alcora/<run>/<step>/upstream-sync` of the repository.
 If steps after it decide.
 
 **GitHub access:** Read.
-
-`SKILL.md` is only what Alcora requires of a skill package: nothing reads it.
