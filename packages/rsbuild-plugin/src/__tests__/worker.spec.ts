@@ -109,6 +109,76 @@ describe("worker", () => {
 		);
 	});
 
+	test("calls a Durable Object's `[onHibernate]` hook when it's evicted", async ({
+		expect,
+	}) => {
+		const root = copyFixture("worker");
+		fs.writeFileSync(
+			path.join(root, "src", "hibernate.ts"),
+			[
+				'import { onHibernate } from "cloudflare:durable-objects";',
+				'import { DurableObject } from "cloudflare:workers";',
+				'import unsafe from "workerd:unsafe";',
+				"export class Checkpoint extends DurableObject {",
+				"	pending = 0;",
+				"	increment(n: number) {",
+				"		return (this.pending += n);",
+				"	}",
+				"	[onHibernate](info: { reason: string }) {",
+				'		this.ctx.storage.kv.put("saved", this.pending);',
+				'		this.ctx.storage.kv.put("reason", info.reason);',
+				"	}",
+				"	getState() {",
+				"		return {",
+				'			saved: this.ctx.storage.kv.get("saved"),',
+				'			reason: this.ctx.storage.kv.get("reason"),',
+				"			pending: this.pending,",
+				"		};",
+				"	}",
+				"}",
+				"export default {",
+				"	async fetch(_request, env: { CHECKPOINT: DurableObjectNamespace<Checkpoint> }) {",
+				'		const stub = env.CHECKPOINT.getByName("cp");',
+				"		await stub.increment(5);",
+				"		await unsafe.evict(stub);",
+				"		return Response.json(await stub.getState());",
+				"	},",
+				"} satisfies ExportedHandler<any>;",
+			].join("\n")
+		);
+		fs.writeFileSync(
+			path.join(root, "cloudflare.config.ts"),
+			[
+				'import { bindings, defineConfig, exports } from "cf/config";',
+				'import * as entrypoint from "./src/hibernate.ts" with { type: "cf-worker" };',
+				"export default defineConfig({",
+				"	worker: {",
+				'		name: "hibernate",',
+				"		entrypoint,",
+				'		compatibilityDate: "2026-10-19",',
+				'		compatibilityFlags: ["experimental", "unsafe_module"],',
+				'		exports: { Checkpoint: exports.durableObject({ storage: "sqlite" }) },',
+				"		env: {",
+				'			CHECKPOINT: bindings.durableObject({ worker: "hibernate", exportName: "Checkpoint" }),',
+				"		},",
+				"	},",
+				"});",
+			].join("\n")
+		);
+		// `workerd:unsafe` (which evicts the Durable Object) isn't one of the
+		// Cloudflare built-in modules, so, as Vite's `resolve.builtins` does in
+		// upstream's test, make it external. The plugin only warns about it.
+		const url = await startDevServer(root, {
+			output: { externals: { "workerd:unsafe": "module workerd:unsafe" } },
+		});
+
+		expect(await (await fetch(url)).json()).toEqual({
+			saved: 5,
+			reason: "inactive",
+			pending: 0,
+		});
+	});
+
 	test("applies the Worker's environment config once", async ({ expect }) => {
 		const rspackConfig = vi.fn();
 		await startDevServer(copyFixture("worker"), {
