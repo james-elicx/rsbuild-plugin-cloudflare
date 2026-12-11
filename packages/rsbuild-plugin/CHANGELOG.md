@@ -1,5 +1,21 @@
 # rsbuild-plugin-cloudflare
 
+## 0.0.12
+
+### Patch Changes
+
+- Match HTML paths in the public directories case-sensitively in dev, as deployed assets do
+
+### Upstream Changes (`@cloudflare/vite-plugin`)
+
+- Match deployed Workers HTML path casing in vite dev (cloudflare/workers-sdk#17256)
+- fix(vite-plugin): only clean the Build Output directory when a build starts (cloudflare/workers-sdk#17400)
+- Prepare stable releases of `cf` dependencies and Vite plugin v2 (cloudflare/workers-sdk#17463)
+- ci: type check with tsrs (cloudflare/workers-sdk#17468)
+- Fix `vite dev` failing to start when the default entrypoint is declared in `exports` (cloudflare/workers-sdk#17493)
+- Forward Durable Object [onHibernate] lifecycle hook (cloudflare/workers-sdk#17498)
+- fix: surface module errors with properties that can't be serialized (cloudflare/workers-sdk#17541)
+
 ## 0.0.11
 
 ### Upstream Changes (`@cloudflare/vite-plugin`)
