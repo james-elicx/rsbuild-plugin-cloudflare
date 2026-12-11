@@ -1,14 +1,14 @@
 {
-	"schemaVersion": 2,
-	"type": "skill",
+	"schemaVersion": 3,
+	"type": "agent-template",
 	"name": "rsbuild-plugin-cloudflare/find-upstream-sync-pr",
 	"title": "Find the sync's pull request",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "Finds the open pull request of rsbuild-plugin-cloudflare's sync with workers-sdk: the one a sync step opened from a branch alcora/<run>/<step>/upstream-sync. Clones nothing and runs no agent; it only reads the repository's pull requests.",
 	"readme": "README.md",
 	"license": "MIT",
 	"homepage": "https://github.com/james-elicx/rsbuild-plugin-cloudflare/blob/main/UPSTREAM.md",
-	"skill": {
+	"template": {
 		"modelAccess": "isolated",
 		"needsBase": false,
 		"starts": ["empty"],
@@ -30,7 +30,7 @@
 				"label": "Find",
 				"message": "Listing the open pull requests",
 				"github": true,
-				"run": ["bash", "{{skill}}/find.sh", "--out", "{{out}}"],
+				"run": ["bash", "{{template}}/find.sh", "--out", "{{out}}"],
 				"log": "find.log",
 				"exit": {
 					"0": "done"

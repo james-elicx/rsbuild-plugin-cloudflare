@@ -80,7 +80,7 @@ repository stays in sync, and what to do when a sync fails.
 
 An [Alcora](https://alcora.dev) workflow, **Upstream sync**, syncs the
 repository with workers-sdk in a sandbox. Its packages are in
-[`.alcora/`](.alcora): the workflow (`upstream-sync`), the skill that syncs
+[`.alcora/`](.alcora): the workflow (`upstream-sync`), the agent template that syncs
 (`check-upstream-alignment`, whose `SKILL.md` is the Claude Code skill's) and
 one that finds the sync's pull request (`find-upstream-sync-pr`). Each sync
 bumps workers-sdk, then aligns the plugin with upstream's changes, so it
@@ -170,7 +170,7 @@ In an Alcora project for this repository, as an admin:
    turn it on, adding `patches/**` and `scripts/*upstream*` to the files it
    hashes, since workers-sdk's setup takes a while.
 4. **Install Upstream sync** (`rsbuild-plugin-cloudflare/upstream-sync`) from
-   the registry source, which brings its skills. Grant the Alcora GitHub App
+   the registry source, which brings its agent templates. Grant the Alcora GitHub App
    the Actions permission (read for the CI filter, read and write for
    re-runs). Installed workflows start off: try it with **Test run**, then
    turn it on.

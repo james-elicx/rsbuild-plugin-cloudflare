@@ -1,9 +1,9 @@
 {
-	"schemaVersion": 2,
+	"schemaVersion": 3,
 	"type": "workflow",
 	"name": "rsbuild-plugin-cloudflare/upstream-sync",
 	"title": "Upstream sync",
-	"version": "2.0.0",
+	"version": "2.1.0",
 	"description": "Keeps rsbuild-plugin-cloudflare in line with workers-sdk. Every day, a sandbox bumps the workers-sdk submodule to upstream's main and updates the dependencies that don't follow it, then an agent finishes the bump and aligns the plugin with the Vite plugin until the checks and tests pass, and pushes it in one pull request, which later days rebase and sync again in the same sandbox. When CI fails on it, the agent fixes it, or re-runs flaky jobs. A ready pull request is labelled for the repository's GitHub Actions to merge once CI passes; one that needs a person says why.",
 	"readme": "README.md",
 	"license": "MIT",
@@ -23,6 +23,9 @@
 					"time": "14:00",
 					"weekday": "1",
 					"branch": ""
+				},
+				"vars": {
+					"time": "time"
 				}
 			},
 			{
@@ -40,7 +43,7 @@
 				"name": "Find the sync's pull request",
 				"at": [1, 0.5],
 				"config": {
-					"skill": "rsbuild-plugin-cloudflare/find-upstream-sync-pr",
+					"template": "rsbuild-plugin-cloudflare/find-upstream-sync-pr",
 					"image": "node24",
 					"instance": "basic",
 					"harness": "claude-code",
@@ -87,7 +90,7 @@
 				"name": "Rebase and sync again",
 				"at": [4, 0],
 				"config": {
-					"skill": "rsbuild-plugin-cloudflare/check-upstream-alignment",
+					"template": "rsbuild-plugin-cloudflare/check-upstream-alignment",
 					"image": "node24",
 					"instance": "standard-4",
 					"harness": "claude-code",
@@ -105,6 +108,11 @@
 						"pullRequests": true
 					},
 					"prompt": "This is the day's sync, on the sync's pull request #{{steps.find.outputs.pr}}: its branch was rebased onto main and workers-sdk bumped again, as \"This round\" says. Finish the bump, align the plugin with upstream's changes since the last sync, and get the checks and tests passing."
+				},
+				"vars": {
+					"model": "model",
+					"effort": "effort",
+					"instance": "instance"
 				}
 			},
 			{
@@ -113,7 +121,7 @@
 				"name": "Sync with workers-sdk",
 				"at": [4, 1.5],
 				"config": {
-					"skill": "rsbuild-plugin-cloudflare/check-upstream-alignment",
+					"template": "rsbuild-plugin-cloudflare/check-upstream-alignment",
 					"image": "node24",
 					"instance": "standard-4",
 					"harness": "claude-code",
@@ -133,6 +141,11 @@
 					},
 					"keep": true,
 					"prompt": "This is a new sync with workers-sdk. Finish the bump in \"This round\", align the plugin with upstream's changes, and get the checks and tests passing."
+				},
+				"vars": {
+					"model": "model",
+					"effort": "effort",
+					"instance": "instance"
 				}
 			},
 			{
@@ -255,7 +268,7 @@
 				"name": "Fix the checks",
 				"at": [5, 3.5],
 				"config": {
-					"skill": "rsbuild-plugin-cloudflare/check-upstream-alignment",
+					"template": "rsbuild-plugin-cloudflare/check-upstream-alignment",
 					"image": "node24",
 					"instance": "standard-4",
 					"harness": "claude-code",
@@ -273,6 +286,11 @@
 						"pullRequests": true
 					},
 					"prompt": "CI failed on the sync's pull request #{{trigger.pull_request.number}} at {{trigger.checks.commit}}: {{trigger.checks.failed}}. Nothing was rebased or bumped this round. Fix what the sync broke. Flaky checks can be re-run: when every failure is a flake or the infrastructure's, answer `flaky`, and the workflow re-runs them.\n\n{{trigger.checks.details}}"
+				},
+				"vars": {
+					"model": "model",
+					"effort": "effort",
+					"instance": "instance"
 				}
 			},
 			{
@@ -344,41 +362,25 @@
 			["rerun", "fix_why", "none"],
 			["fix", "fix_why", "needs_human"]
 		],
-		"knobs": [
+		"variables": [
 			{
 				"key": "time",
 				"label": "Sync every day at (UTC)",
-				"help": "When the day's sync starts: a new pull request, or the open one rebased and synced again.",
-				"targets": [["daily", "time"]]
+				"help": "When the day's sync starts: a new pull request, or the open one rebased and synced again."
 			},
 			{
 				"key": "model",
 				"label": "Model",
-				"help": "The agent that aligns the plugin and fixes the checks.",
-				"targets": [
-					["sync", "model"],
-					["resync", "model"],
-					["fix", "model"]
-				]
+				"help": "The agent that aligns the plugin and fixes the checks."
 			},
 			{
 				"key": "effort",
-				"label": "Effort",
-				"targets": [
-					["sync", "effort"],
-					["resync", "effort"],
-					["fix", "effort"]
-				]
+				"label": "Effort"
 			},
 			{
 				"key": "instance",
 				"label": "Instance",
-				"help": "workers-sdk's setup and the playground tests want the largest.",
-				"targets": [
-					["sync", "instance"],
-					["resync", "instance"],
-					["fix", "instance"]
-				]
+				"help": "workers-sdk's setup and the playground tests want the largest."
 			}
 		],
 		"single": true,
