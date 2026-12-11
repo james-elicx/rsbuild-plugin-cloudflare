@@ -72,9 +72,9 @@ to this workflow once it's installed.
 A day's sync and a round of fixes continue the same sandbox: Alcora runs them
 one after the other, and whichever runs second sees the other's commits.
 
-## Knobs
+## Variables
 
-| Knob                    |                                                                |
+| Variable                |                                                                |
 | ----------------------- | -------------------------------------------------------------- |
 | Sync every day at (UTC) | When the day's sync starts.                                    |
 | Model, Effort           | The agent that aligns the plugin and fixes the checks.         |

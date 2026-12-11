@@ -24,16 +24,16 @@ and the differences from the Vite plugin.
 
 ## Layout
 
-| Path                                    | What                                                                   |
-| --------------------------------------- | ---------------------------------------------------------------------- |
-| `workers-sdk/`                          | workers-sdk, as a pinned git submodule. Never edited directly.         |
-| `patches/`                              | Small hooks applied to the submodule (see [UPSTREAM.md](UPSTREAM.md)). |
-| `packages/rsbuild-plugin/`              | `rsbuild-plugin-cloudflare`.                                           |
-| `packages/rsbuild-plugin/src/upstream/` | Code copied from workers-sdk, and the ledger that tracks it.           |
-| `packages/test-harness/`                | Runs the Vite plugin's playground and e2e suites against Rsbuild.      |
-| `packages/e2e/`                         | This repository's e2e tests: Playwright tests of real-world apps.      |
-| `scripts/`                              | Submodule setup, bumping, and the upstream checks.                     |
-| `.alcora/`                              | The Alcora workflow that syncs with workers-sdk, and its skills.       |
+| Path                                    | What                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------- |
+| `workers-sdk/`                          | workers-sdk, as a pinned git submodule. Never edited directly.            |
+| `patches/`                              | Small hooks applied to the submodule (see [UPSTREAM.md](UPSTREAM.md)).    |
+| `packages/rsbuild-plugin/`              | `rsbuild-plugin-cloudflare`.                                              |
+| `packages/rsbuild-plugin/src/upstream/` | Code copied from workers-sdk, and the ledger that tracks it.              |
+| `packages/test-harness/`                | Runs the Vite plugin's playground and e2e suites against Rsbuild.         |
+| `packages/e2e/`                         | This repository's e2e tests: Playwright tests of real-world apps.         |
+| `scripts/`                              | Submodule setup, bumping, and the upstream checks.                        |
+| `.alcora/`                              | The Alcora workflow that syncs with workers-sdk, and its agent templates. |
 
 ## Getting started
 
