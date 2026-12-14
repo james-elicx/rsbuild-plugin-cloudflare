@@ -11,7 +11,7 @@
 		"validateWorkerEnvironmentOptions": "f963851ee6a0d920e0ab39fa3f3e3bc96016d58d38db4feb7d36d5018eb195d5"
 	},
 	"packages/vite-plugin-cloudflare/src/cloudflare-environment.ts": {
-		"createCloudflareEnvironmentOptions": "8fe6a8b0ae9d3ef82a76fb7dca361be2ef1ebae930d3a4a511e14e515b8d86d0",
+		"createCloudflareEnvironmentOptions": "6650988fa0182e1f789a8be9cf22c1a59a5e11f8ecf4c8b8d64b29b67f84545a",
 		"getWorkerSourcemap": "f2bea4997db9b8255746257e4bbd3b74ed66e0c2109cd74be7011d150f45862b"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/virtual-modules.ts": {
