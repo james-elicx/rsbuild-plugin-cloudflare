@@ -18,7 +18,7 @@
 		"virtualModulesPlugin": "1e82e29c702c78df368dc7964b4986debbcffe7b7904f02c0061947a5f008bed"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/additional-modules.ts": {
-		"additionalModulesPlugin": "35e56137e2dd679d9beeee14be60549322b72244a0fa2063f40f2519341a73f0"
+		"additionalModulesPlugin": "71da6166a480e4d1e78ab0b2a2009e38fabd023ba7fe0617879044aa738a043a"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/nodejs-compat.ts": {
 		"nodeJsAlsPlugin": "2066dd388166270f921b482b34b49892ce798f14d8c8ad94f7642977f87c2a9f",
@@ -26,7 +26,7 @@
 		"nodeJsCompatWarningsPlugin": "3667eb8fb656c7d9045c59630e8de0c407882a90fb0e5edb9f5f7f3a59ee710a"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/preview.ts": {
-		"configurePreviewServer": "edbbb4abad544f9b5a65ff5dd874df633099163c85a6e9527b3fed62c984cac4"
+		"configurePreviewServer": "ad80b6f96497eda1247ff6f65aee8eccbb39db070b4f3ae145663a6f82fe1765"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/build-output.ts": {
 		"buildOutputCleanPlugin": "3e872ef6a435a4565eaa2ffdb562ed1ce9e75640b3d8c1d2cf5f46e5f83e59b4",
@@ -37,7 +37,7 @@
 		"fallbackBuild": "16489d5e5288d3a66fafca7ddf6025a579633cac0835f7887b7776a9ed49107a"
 	},
 	"packages/vite-plugin-cloudflare/src/miniflare-options.ts": {
-		"getDevMiniflareOptions": "88747a6aee76c8836cd4189421095cc10d1c83a08be10284df6d84e63104a4c6",
-		"getPreviewMiniflareOptions": "4fd9d808ad2b233e3a65a45994dfb17f58dd6a7e5cfbd1232d97f16d56987c80"
+		"getDevMiniflareOptions": "f81ca5e7d0f6bd451ec02d5e3c5d089a00eee788da030b7ed3aaf5cb73be6e12",
+		"getPreviewMiniflareOptions": "523a14af098a89f290fe9822a4247b3581381a886b850cc59f58e66be2977470"
 	}
 }

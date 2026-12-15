@@ -3,7 +3,7 @@
 		"wasmHelperPlugin": "a8a22c4fd5447347df1ecb65a8c67e4abfcf0d336bf0c994963595b644d5dea7"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/dev.ts": {
-		"configureDevServer": "41638c72b528301729f561c9daef2ae59fedcab5994466cfb2ad5f6dec6dd71b"
+		"configureDevServer": "722bb4666865473c4ea236a6aa6886637de97e1b87d04cfadc90924c2ce492dc"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/trigger-handlers.ts": {
 		"triggerHandlersPlugin": "07b32e60385f25441a3b88e520b15bb1ef31ad9eaa2d4510efd3a2da36d53a3a"

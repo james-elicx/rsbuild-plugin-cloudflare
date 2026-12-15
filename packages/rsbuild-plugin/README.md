@@ -32,7 +32,8 @@ The Worker is configured in `cloudflare.config.ts`, as for the Vite plugin.
 ### Options
 
 The options are those of the Vite plugin's `cloudflare()` (e.g. `config`,
-`auxiliaryWorkers`, `persistState`, `inspectorPort`, `remoteBindings`), apart
+`auxiliaryWorkers`, `persistState`, `inspectorPort`, `remoteBindings`,
+`containers`), apart
 from `tunnel`, and with `rsbuildEnvironment` in place of `viteEnvironment`
 (see [Worker environments](#worker-environments)), plus:
 
@@ -191,8 +192,10 @@ that depends on how Vite works internally isn't available:
 - Prerendering isn't supported, as Rsbuild has no equivalent of `buildApp`. The
   prerender Worker is still built and written to the Build Output.
 - Containers aren't supported yet: in dev and preview, a warning is logged and
-  Container-backed Durable Objects fail; in a build, a warning is logged and no
-  Container images or Container output are written.
+  Container-backed Durable Objects fail (with `containers: false`, as in the
+  Vite plugin, no Containers are run and `ctx.container` is `undefined`, so no
+  warning is logged); in a build, a warning is logged and no Container images or
+  Container output are written.
 - `tunnel` and the Vite CLI shortcuts aren't supported.
 - The Local Explorer hint that the Vite plugin prints for AI agents isn't
   printed.

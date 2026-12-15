@@ -110,6 +110,25 @@ describe("config", () => {
 		).toHaveLength(1);
 	});
 
+	test("doesn't warn in dev about Containers with `containers: false`", async ({
+		expect,
+	}) => {
+		const root = copyContainersFixture();
+		const { logger, warn } = createWarningLogger();
+		const url = await startDevServer(
+			root,
+			{ customLogger: logger },
+			{ containers: false }
+		);
+		expect(await (await fetch(url)).text()).toBe("");
+
+		expect(
+			warn.mock.calls.filter(([message]) =>
+				String(message).includes("Containers aren't supported")
+			)
+		).toHaveLength(0);
+	});
+
 	test.for([
 		{ name: "without a public directory", hasPublicDir: false },
 		{ name: "with an empty public directory", hasPublicDir: true },
