@@ -406,8 +406,8 @@ importers:
         specifier: link:../../workers-sdk/packages/workers-tsconfig
         version: link:../../workers-sdk/packages/workers-tsconfig
       '@cloudflare/workers-types':
-        specifier: 5.20261209.1
-        version: 5.20261209.1
+        specifier: 5.20261210.1
+        version: 5.20261210.1
       '@cloudflare/workers-utils':
         specifier: link:../../workers-sdk/packages/workers-utils
         version: link:../../workers-sdk/packages/workers-utils
@@ -657,8 +657,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@cloudflare/workers-types@5.20261209.1':
-    resolution: {integrity: sha512-lyB8jCoYY+hnnM3XbPmey85OtcSvzPdsakwi5ry5BYhoFUKAijYEncYPtzLYaRj1wYFrMzzozr6DzcGDsN0KAA==}
+  '@cloudflare/workers-types@5.20261210.1':
+    resolution: {integrity: sha512-Vd0mQBI15mjxeXNt8Md6pALkdVQmVoMzN96TEFQscaku8O//kbYFBQI9KDLMPFNZs2sEFutGhwWgYiS0sfgsGg==}
 
   '@emnapi/core@2.0.0-beta.3':
     resolution: {integrity: sha512-KA+gOBtbifRATmUa/Gpf5C2B2EJ0r4brHUT3XSgACeHREcuiObXH56xd+B3fFsEFbUT04VBEe6MuZiCtMp0tQg==}
@@ -3150,7 +3150,7 @@ snapshots:
       - eslint
       - eslint-plugin-perfectionist
 
-  '@cloudflare/workers-types@5.20261209.1': {}
+  '@cloudflare/workers-types@5.20261210.1': {}
 
   '@emnapi/core@2.0.0-beta.3':
     dependencies:
