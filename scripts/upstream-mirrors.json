@@ -3,7 +3,7 @@
 		"cloudflare": "3aa8425bcbbbd5ca88cd6f829ba74b6ea15d4888695ba566194a4c6a84b294a8"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/config.ts": {
-		"configPlugin": "0da428b7b70cf3cba215425240ceb6638868e6934e9ba0dba52c44d53a660cb0",
+		"configPlugin": "c93049a7188170949a4382228f18de80a6f2395f5a0e46977eb7547c7dbf1ea6",
 		"getEnvironmentsConfig": "fc3433ea98750f75ff6e1af5d6b1297e6c7b0dc7f3b6a68aa7201b5715134c63",
 		"getEnvironmentBuildOutputDir": "842c6cd4253a228ca7cc40919c59d6c2e9e040d0001d4766f0f6c54efaa1daef"
 	},
