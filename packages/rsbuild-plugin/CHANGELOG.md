@@ -1,5 +1,29 @@
 # rsbuild-plugin-cloudflare
 
+## 0.0.12
+
+### Patch Changes
+
+- Match HTML paths in the public directories case-sensitively in dev, as deployed assets do
+- Support the Vite plugin's new `containers` option, which turns off local Containers in dev and preview
+
+### Upstream Changes (`@cloudflare/vite-plugin`)
+
+- Match deployed Workers HTML path casing in vite dev (cloudflare/workers-sdk#17256)
+- fix(vite-plugin): only clean the Build Output directory when a build starts (cloudflare/workers-sdk#17400)
+- Prepare stable releases of `cf` dependencies and Vite plugin v2 (cloudflare/workers-sdk#17463)
+- ci: type check with tsrs (cloudflare/workers-sdk#17468)
+- Fix `vite dev` failing to start when the default entrypoint is declared in `exports` (cloudflare/workers-sdk#17493)
+- Forward Durable Object [onHibernate] lifecycle hook (cloudflare/workers-sdk#17498)
+- fix: surface module errors with properties that can't be serialized (cloudflare/workers-sdk#17541)
+- Fix `vite dev` with Vite 8 when a Worker dependency calls `require()` on an excluded package (cloudflare/workers-sdk#17617)
+- Deliver import.meta.hot.send() messages from requests with an empty response body (cloudflare/workers-sdk#17612)
+- Add a `containers` option to turn off local Containers (cloudflare/workers-sdk#17254)
+- Don't restart the dev server when the client's index.html changes (cloudflare/workers-sdk#17616)
+- Forward request headers to the Worker as sent (cloudflare/workers-sdk#17194)
+- Fix `vite dev` when a Worker dependency imports a package directory with no `index.js` (cloudflare/workers-sdk#17615)
+- Fix the `cf migrate` command suggested for Wrangler configuration files (cloudflare/workers-sdk#17629)
+
 ## 0.0.11
 
 ### Upstream Changes (`@cloudflare/vite-plugin`)
