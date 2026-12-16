@@ -1,5 +1,5 @@
 diff --git a/packages/vite-plugin-cloudflare/src/cloudflare-environment.ts b/packages/vite-plugin-cloudflare/src/cloudflare-environment.ts
-index 9af2eff..9a41d78 100644
+index 20bb241..e287b9c 100644
 --- a/packages/vite-plugin-cloudflare/src/cloudflare-environment.ts
 +++ b/packages/vite-plugin-cloudflare/src/cloudflare-environment.ts
 @@ -15,6 +15,12 @@ import {
@@ -54,7 +54,7 @@ index 9af2eff..9a41d78 100644
  /**
   * Worker source maps are written to the Worker's build output rather than its
   * public assets. Stack traces are shown in Workers Observability, so emit them
-@@ -397,35 +378,6 @@ export function createCloudflareEnvironmentOptions({
+@@ -401,35 +382,6 @@ export function createCloudflareEnvironmentOptions({
  	};
  }
  
@@ -91,10 +91,10 @@ index 9af2eff..9a41d78 100644
   * On Vite 6 and 7, Vite's `vite:esbuild-transpile` build plugin lowers each
   * chunk to `build.target` with the top-level `esbuild` options. Those options
 diff --git a/packages/vite-plugin-cloudflare/src/plugins/config.ts b/packages/vite-plugin-cloudflare/src/plugins/config.ts
-index 48bac01..b5f9517 100644
+index 63b40cb..d05e57e 100644
 --- a/packages/vite-plugin-cloudflare/src/plugins/config.ts
 +++ b/packages/vite-plugin-cloudflare/src/plugins/config.ts
-@@ -9,7 +9,6 @@ import {
+@@ -6,7 +6,6 @@ import {
  import { normalizePath } from "vite";
  import {
  	applyWorkerEsbuildSupported,
@@ -102,9 +102,9 @@ index 48bac01..b5f9517 100644
  	createCloudflareEnvironmentOptions,
  } from "../cloudflare-environment";
  import { assertIsNotPreview } from "../context";
-@@ -19,6 +18,7 @@ import {
+@@ -16,6 +15,7 @@ import {
  } from "../plugin-config";
- import { createPlugin, getOutputDirectory } from "../utils";
+ import { createPlugin, getOutputDirectory, isRolldown } from "../utils";
  import { validateWorkerEnvironmentOptions } from "../vite-config";
 +import { cloudflareBuiltInModules } from "../worker-environment-options";
  import { getServerWatchConfig } from "./cloudflare-watch-ignore";
