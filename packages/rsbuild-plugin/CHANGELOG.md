@@ -1,5 +1,11 @@
 # rsbuild-plugin-cloudflare
 
+## 0.0.13
+
+### Upstream Changes (`@cloudflare/vite-plugin`)
+
+- CC-9274: add support for container image jurisdictions (cloudflare/workers-sdk#16843)
+
 ## 0.0.12
 
 ### Patch Changes
