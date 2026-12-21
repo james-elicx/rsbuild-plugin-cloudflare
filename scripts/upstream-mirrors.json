@@ -15,10 +15,10 @@
 		"getWorkerSourcemap": "f2bea4997db9b8255746257e4bbd3b74ed66e0c2109cd74be7011d150f45862b"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/virtual-modules.ts": {
-		"virtualModulesPlugin": "1e82e29c702c78df368dc7964b4986debbcffe7b7904f02c0061947a5f008bed"
+		"virtualModulesPlugin": "75fe7f710a20c0308b6f9166dc5f18072a82066d67f93d9ea4c03c3abfa1e1eb"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/additional-modules.ts": {
-		"additionalModulesPlugin": "71da6166a480e4d1e78ab0b2a2009e38fabd023ba7fe0617879044aa738a043a"
+		"additionalModulesPlugin": "178d57b8246366f429c334c6dd2d91a57fb483170c730be3914a8f3928aae0a1"
 	},
 	"packages/vite-plugin-cloudflare/src/plugins/nodejs-compat.ts": {
 		"nodeJsAlsPlugin": "2066dd388166270f921b482b34b49892ce798f14d8c8ad94f7642977f87c2a9f",

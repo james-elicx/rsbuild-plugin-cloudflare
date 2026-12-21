@@ -89,6 +89,35 @@ describe("additional-modules", () => {
 		}, waitForOptions);
 	});
 
+	test("doesn't make files imported with ?raw or ?url modules", async ({
+		expect,
+	}) => {
+		const root = copyFixture("additional-modules");
+		const textPath = path.join(root, "src", "raw.txt");
+		fs.writeFileSync(textPath, "Before");
+		fs.writeFileSync(
+			path.join(root, "src", "index.ts"),
+			[
+				`import text from "./raw.txt?raw";`,
+				`import url from "./raw.txt?url";`,
+				"export default { fetch: () => Response.json({ text, url }) };",
+			].join("\n")
+		);
+		const url = await startDevServer(root);
+
+		expect(await (await fetch(url)).json()).toEqual({
+			text: "Before",
+			url: expect.stringMatching(/\/raw\.[0-9a-f]+\.txt$/),
+		});
+
+		// As in the Vite plugin, the Worker picks up the change without becoming
+		// an additional module.
+		fs.writeFileSync(textPath, "After");
+		await vi.waitFor(async () => {
+			expect(await (await fetch(url)).json()).toMatchObject({ text: "After" });
+		}, waitForOptions);
+	});
+
 	test("builds and previews the Worker with the modules", async ({
 		expect,
 	}) => {
