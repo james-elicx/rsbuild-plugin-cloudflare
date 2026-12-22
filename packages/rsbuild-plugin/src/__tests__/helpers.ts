@@ -113,6 +113,25 @@ export async function build(
 }
 
 /**
+ * Starts a watch build for a fixture copy with the Cloudflare plugin, as
+ * `rsbuild build --watch` does. It returns once watching has started, before
+ * the first build finishes.
+ *
+ * @param root The fixture root.
+ * @param config Additional Rsbuild config from the fixture's `rsbuild.config.ts`.
+ * @param pluginConfig Additional options for the Cloudflare plugin.
+ */
+export async function watchBuild(
+	root: string,
+	config: RsbuildConfig = {},
+	pluginConfig: PluginConfig = {}
+): Promise<void> {
+	const rsbuild = await createFixtureRsbuild(root, config, pluginConfig);
+	const { close } = await rsbuild.build({ watch: true });
+	onTestFinished(close);
+}
+
+/**
  * Starts an Rsbuild preview server for a fixture copy that has been built.
  *
  * @param root The fixture root.
