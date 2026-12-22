@@ -11,6 +11,7 @@ import {
 	startDevServer,
 	startPreviewServer,
 	unsetNodeEnv,
+	watchBuild,
 } from "./helpers";
 import type { RsbuildPlugin } from "@rsbuild/core";
 
@@ -457,6 +458,45 @@ describe("worker", () => {
 		expect(
 			fs.readFileSync(path.join(workerDir, "bundle", "index.js"), "utf8")
 		).toContain("from rsbuild + workerd");
+	});
+
+	// The Vite plugin rejects `vite build --watch`, as Vite's watch builds can't
+	// keep the Build Output in sync.
+	test("keeps the Build Output in sync in watch builds", async ({ expect }) => {
+		const root = copyFixture("worker");
+		const lazyPath = path.join(root, "src", "lazy.ts");
+		const bundlePath = path.join(
+			root,
+			".cloudflare",
+			"output",
+			"v1",
+			"workers",
+			"default",
+			"bundle",
+			"index.js"
+		);
+		const waitForOptions = { timeout: 10_000, interval: 100 };
+
+		await watchBuild(root);
+
+		await vi.waitFor(async () => {
+			const { workers } = await readBuildOutput(root);
+			expect(workers.default?.config.name).toBe("rsbuild-worker");
+		}, waitForOptions);
+		expect(fs.readFileSync(bundlePath, "utf8")).toContain("lazy chunk");
+
+		fs.writeFileSync(
+			lazyPath,
+			fs.readFileSync(lazyPath, "utf8").replace("lazy chunk", "updated chunk")
+		);
+
+		await vi.waitFor(() => {
+			expect(fs.readFileSync(bundlePath, "utf8")).toContain("updated chunk");
+		}, waitForOptions);
+		const { workers } = await readBuildOutput(root);
+		expect(workers.default?.config.manifest).toMatchObject({
+			mainModule: "index.js",
+		});
 	});
 
 	test.for([

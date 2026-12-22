@@ -214,6 +214,10 @@ Other differences:
 - In dev, Rsbuild also serves the Worker environments' output (e.g.
   `/index.js` and `/index.js.map`), as it serves the assets of every
   `web-worker` environment.
+- `rsbuild build --watch` is supported: each rebuild rewrites the Build Output,
+  and changes to the config (e.g. `cloudflare.config.ts`) restart the build. The
+  Vite plugin rejects `vite build --watch`, as Vite's watch builds can't keep the
+  Build Output in sync.
 - When workerd restarts, the Vite plugin restarts the dev server; the Rsbuild
   bundles don't depend on workerd's state, so the plugin doesn't.
 - Setting `output.externals` (other than Node.js built-ins) for a Worker's
