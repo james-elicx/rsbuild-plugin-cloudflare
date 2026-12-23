@@ -231,7 +231,7 @@ Other differences:
 - Config changes (e.g. to `cloudflare.config.ts` or `.dev.vars`) restart
   Rsbuild's dev server, which closes the old server first: a broken config
   leaves no server running, whereas the Vite plugin keeps the old one. Miniflare
-  is recreated rather than updated.
+  and the remote bindings' proxy sessions are recreated rather than reused.
 - The Rsbuild CLI loads `.env`, `.env.local`, `.env.[mode]` and
   `.env.[mode].local` into `process.env`, using its own env mode and directory
   rather than `envMode` and `envDir`. `process.env` takes precedence over the
