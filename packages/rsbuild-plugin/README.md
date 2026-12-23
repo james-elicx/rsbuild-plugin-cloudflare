@@ -183,6 +183,11 @@ that depends on how Vite works internally isn't available:
 
 - Workers are rebuilt and reloaded when their code changes; there's no in-Worker
   HMR (`import.meta.hot`).
+- The Worker runs its own exports, rather than wrappers that load them through
+  the module runner, so workerd starts only once the Worker exports each
+  Durable Object and Workflow declared in its config. Until then, requests get
+  workerd's error, and the Worker starts when the class is added. The Vite
+  plugin runs the Worker meanwhile, and only that export fails.
 - Uncaught errors in the entry Worker aren't returned to the dev server with
   the `MF-Experimental-Error-Stack` header, as the Vite plugin's module runner
   does, so there's no error overlay or source-mapped stack: the browser gets a

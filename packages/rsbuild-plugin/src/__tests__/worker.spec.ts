@@ -89,6 +89,41 @@ describe("worker", () => {
 		);
 	});
 
+	test("starts the Worker once a Durable Object declared before its class is exported", async ({
+		expect,
+	}) => {
+		const root = copyFixture("worker");
+		const configPath = path.join(root, "cloudflare.config.ts");
+		fs.writeFileSync(
+			configPath,
+			fs
+				.readFileSync(configPath, "utf8")
+				.replace(
+					"\t\tenv: {\n",
+					'\t\texports: { Counter: { type: "durable-object", storage: "sqlite" } },\n\t\tenv: {\n\t\t\tCOUNTER: bindings.durableObject({ worker: "rsbuild-worker", exportName: "Counter" }),\n'
+				)
+		);
+		const url = await startDevServer(root);
+
+		// The Worker's own exports run, so workerd can't start without the class.
+		const response = await fetch(url);
+		expect(response.status).toBe(500);
+		expect(await response.text()).toContain("The Workers runtime failed");
+
+		fs.appendFileSync(
+			path.join(root, "src", "index.ts"),
+			'\nexport { DurableObject as Counter } from "cloudflare:workers";\n'
+		);
+		await vi.waitFor(
+			async () => {
+				expect(await (await fetch(url)).text()).toBe(
+					"Hello from rsbuild + workerd"
+				);
+			},
+			{ timeout: 20_000, interval: 200 }
+		);
+	});
+
 	test("runs the Worker when its default export is declared in `exports`", async ({
 		expect,
 	}) => {

@@ -813,9 +813,21 @@ export function cloudflare(options: PluginConfig = {}): RsbuildPlugin {
 			async function startOrUpdateMiniflare(
 				miniflareOptions: Parameters<PluginContext["startOrUpdateMiniflare"]>[0]
 			): Promise<void> {
+				const isFirstStart = !miniflareCreated;
 				await ctx.startOrUpdateMiniflare(miniflareOptions);
 				miniflareCreated = true;
-				await ctx.miniflare.ready;
+				try {
+					await ctx.miniflare.ready;
+				} catch (error) {
+					if (isFirstStart) {
+						// A Miniflare instance whose first start failed keeps rejecting
+						// `ready`, even after `setOptions`, so the next dev build starts a
+						// new one. Its disposal fails too, which the start's error covers.
+						miniflareCreated = false;
+						await ctx.disposeMiniflare().catch(() => {});
+					}
+					throw error;
+				}
 			}
 
 			async function getMiniflare(): Promise<Miniflare> {
