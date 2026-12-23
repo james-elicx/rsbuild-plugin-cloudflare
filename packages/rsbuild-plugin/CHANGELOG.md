@@ -1,5 +1,24 @@
 # rsbuild-plugin-cloudflare
 
+## 0.0.14
+
+### Patch Changes
+
+- Document that `rsbuild build --watch` keeps the Build Output in sync, where the Vite plugin now rejects `vite build --watch`
+- Start the Worker in dev once it's fixed after workerd failed to start it, e.g. while a Durable Object declared in the config has no class yet
+- Dispose of the remote bindings' proxy sessions when the dev or preview server closes, as the Vite plugin now does
+
+### Upstream Changes (`@cloudflare/vite-plugin`)
+
+- Don't restart the dev server when a file imported with ?raw or ?url changes (cloudflare/workers-sdk#17718)
+- Don't restart Miniflare at startup when the Worker exports a helper function (cloudflare/workers-sdk#17694)
+- Fix `experimental.bundledDev` page loads on Vite 8.4.4 (cloudflare/workers-sdk#17778)
+- Show a clear error for `vite build --watch` (cloudflare/workers-sdk#17613)
+- Replace C3 with a migration notice (cloudflare/workers-sdk#17504)
+- Fix `vite dev` when the Worker and `cloudflare.config.ts` import the same module (cloudflare/workers-sdk#17779)
+- Fix `vite dev` breaking when a Durable Object or Workflow is added to the config (cloudflare/workers-sdk#17823)
+- Fix `vite build` never exiting after prerendering with remote bindings (cloudflare/workers-sdk#17824)
+
 ## 0.0.13
 
 ### Upstream Changes (`@cloudflare/vite-plugin`)
