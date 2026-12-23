@@ -40,6 +40,11 @@ export default mergeConfig(
 					// where the Rsbuild plugin records itself (the plugin's unit tests
 					// check its root config).
 					"emits a root config.json recording the producer and build context",
+					// Asserts Vite's `server.fs.deny` 403s. Rsbuild doesn't serve files
+					// from the project root, but the harness serves the root as a second
+					// public directory (see `playground-serve.ts`), so in the harness
+					// these files aren't denied.
+					"denies access to sensitive files in dev",
 				].join("|")}))`
 			),
 			exclude: [
@@ -69,17 +74,14 @@ export default mergeConfig(
 				"dynamic-import-paths/**",
 				"node-compat/__tests__/worker-resolve-externals/**",
 				"partyserver/**",
-				// Asserts Vite's `server.fs.deny` 403s. Rsbuild doesn't serve files
-				// from the project root, but the harness serves the root as a second
-				// public directory (see `playground-serve.ts`), so in the harness
-				// these files aren't denied.
-				"sensitive-files/**",
 				// Restarts and observes the server through `viteServer.restart`,
 				// expects errors for Vite's "ssr" environment, and asserts that the
 				// old server survives a failed restart, whereas Rsbuild closes it
 				// first. The Worker also evaluates `crypto.randomUUID()` at global
 				// scope, which workerd only allows because the Vite module runner
-				// evaluates modules lazily.
+				// evaluates modules lazily, as it lets the Worker run while a Durable
+				// Object or Workflow declared in the config has no class yet (see the
+				// README).
 				"config-changes/**",
 				// Containers aren't supported yet.
 				"containers/**",
